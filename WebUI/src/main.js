@@ -1,5 +1,6 @@
 import { createNoticeService, createStandaloneSynthShell, createThemeManager, ensureWorkspaceGate, getThemeFamily } from '@abdsynths/shared/components';
 import { openHardwareMidiModal } from '@abdsynths/shared/components/BankManager/index.js';
+import rolandS760Contract from '@abdsynths/shared/contracts/roland_s760.json';
 import { createWorkspaceStorageDriver } from '@abdsynths/shared/utils/BanksStorage/index.js';
 import { RolandS7xxEnginePanel } from '@abdsynths/shared/components/synth-engines';
 import { createDisplayStateBus } from '@abdsynths/shared/components/unit-kit';
@@ -27,7 +28,7 @@ export async function mountStandaloneS760(rootEl, options = {}) {
     if (gate?.configured !== true) return null;
   }
 
-  const themeMgr = createThemeManager({ defaultFamily: 'ms2000', familyStorageKey: 'abdrs760.themeFamily', schemeStorageKey: 'abdrs760.polarity' });
+  const themeMgr = createThemeManager({ defaultFamily: 's760', familyStorageKey: 'abdrs760.themeFamily', schemeStorageKey: 'abdrs760.polarity' });
   let polarity = options.initialPolarity || themeMgr.getRenderedScheme();
   let activeFamily = themeMgr.getFamily();
   const displayBus = createDisplayStateBus({ idleTitle: bridge.getPresetName?.() || 'Init S7xx Patch' });
@@ -44,7 +45,7 @@ export async function mountStandaloneS760(rootEl, options = {}) {
   const hud = createNavRightHud(polarity, locale, {
     onUndo: () => patchHistory?.undo(), onRedo: () => patchHistory?.redo(),
     onInitAudio: () => { void bridge.initAudio(); }, onRouteMode: (m) => { bridge.setRouteMode(m); hud.setRouteMode(m); },
-    onScanHardware: () => void openHardwareMidiModal({ contracts: [], locale, onStatusChange: (st) => { hardwareReady = Boolean(st?.connected); hud.setHardwareStatus({ connected: hardwareReady, portName: st?.deviceName || '' }); setNavMenus(); } }),
+    onScanHardware: () => void openHardwareMidiModal({ contracts: [rolandS760Contract], locale, onStatusChange: (st) => { hardwareReady = Boolean(st?.connected); hud.setHardwareStatus({ connected: hardwareReady, portName: st?.deviceName || '' }); setNavMenus(); } }),
     onToggleTheme: () => applyTheme(activeFamily, polarity === 'dark' ? 'light' : 'dark'),
     onToggleLocale: () => setLocaleAll(locale === 'es' ? 'en' : 'es'),
   });
@@ -92,7 +93,7 @@ export async function mountStandaloneS760(rootEl, options = {}) {
     else if (action === 'toggleKeyboard') document.querySelector('#piano-keyboard .kbd-collapse-btn')?.click();
   };
 
-  const fm = getThemeFamily(activeFamily) || getThemeFamily('ms2000');
+  const fm = getThemeFamily(activeFamily) || getThemeFamily('s760') || getThemeFamily('ms2000');
   shell = createStandaloneSynthShell(rootEl, {
     unitId: 'abdrs760', themeFamily: activeFamily, initialTheme: polarity === 'light' ? fm.lightId : fm.darkId, initialPolarity: polarity, viewMode: 'unified',
     navBar: {

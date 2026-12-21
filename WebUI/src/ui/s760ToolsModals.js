@@ -43,7 +43,7 @@ export function createS760ToolsController(bridge, hooks = {}) {
       const storageDriver = createWorkspaceStorageDriver({});
       settingsModal = createGlobalSettingsModal({
         id: 's760-settings-modal',
-        initialState: { locale: getLocale(), colorScheme: hooks.getPolarity?.() || 'dark', themeFamily: hooks.getFamily?.() || 'ms2000' },
+        initialState: { locale: getLocale(), colorScheme: hooks.getPolarity?.() || 'dark', themeFamily: hooks.getFamily?.() || 's760' },
         isNative: () => Boolean(bridge.isNative),
         sections: { workingDir: false, banksRoot: true },
         getBanksRootDir: () => storageDriver.getConfig?.(),
