@@ -62,7 +62,7 @@ export async function mountStandaloneS760(rootEl, options = {}) {
   shell.bodyEl.classList.add('s760-body', 'abd-theme-bg');
   topLcd = mountTopLcdBar(shell.topStripEl, bridge, { onAction: handleAction, displayBus });
   createNoticeService({ host: shell.topStripEl, t });
-  panel = new RolandS760EnginePanel(shell.bodyEl, bridge, { locale, showHeaderBar: false, showPresetsTab: false });
+  panel = new RolandS7xxEnginePanel(shell.bodyEl, bridge, { locale, showHeaderBar: false, showPresetsTab: false });
   const unsub = bridge.onStateChange?.(() => topLcd?.sync());
   shell.registerCleanup(() => { unsub?.(); topLcd?.destroy?.(); panel?.destroy?.(); themeMgr.destroy(); displayBus.destroy(); bridge.destroy?.(); });
   document.body?.classList.add('is-ready');
