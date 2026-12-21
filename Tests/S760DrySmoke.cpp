@@ -1,0 +1,49 @@
+#include "../Source/Plugin/S760PluginAdapter.h"
+
+#include <cmath>
+#include <cstdio>
+#include <string>
+#include <vector>
+
+static int gPass = 0, gFail = 0;
+static void check(bool ok, const char* msg)
+{
+    if (ok) { ++gPass; std::printf("[PASS] %s\n", msg); }
+    else    { ++gFail; std::printf("[FAIL] %s\n", msg); }
+}
+
+int main()
+{
+    abd::s760::plugin::Abdrs760PluginEngine engine;
+    engine.prepare(48000.0, 256);
+
+    check(std::string(engine.getEngineTypeId()) == "roland_s7xx_synth", "typeId == roland_s7xx_synth");
+    check(std::string(engine.getEngineDisplayName()) == "ABDRS760", "displayName == ABDRS760");
+    check(engine.getParamCount() == 24u, "paramCount == 24");
+    check(engine.getFactoryPresetCount() == 4, "factoryPresetCount == 4");
+    check(std::string(engine.getFactoryPresetName(0)) == "roland_s7xx_init", "preset 0 == roland_s7xx_init");
+
+    check(engine.setParamByKey("cutoff", 84.0f), "setParamByKey cutoff");
+    float v = 0.0f;
+    check(engine.getParamByKey("cutoff", v) && std::fabs(v - 84.0f) < 0.01f, "getParamByKey cutoff round-trip");
+
+    // Probe 440 Hz renders finite non-silent stereo audio
+    (void)engine.handleCustomBridgeCall("setDiagnosticProbe", "{\"enabled\":1,\"freqHz\":440,\"level\":0.25}");
+    std::vector<float> bufL(256, 0.0f), bufR(256, 0.0f);
+    const bool active = engine.renderBlock(bufL.data(), bufR.data(), 256);
+    float peak = 0.0f;
+    bool allFinite = true;
+    for (std::size_t i = 0; i < 256; ++i)
+    {
+        if (!std::isfinite(bufL[i]) || !std::isfinite(bufR[i])) allFinite = false;
+        peak = std::max(peak, std::max(std::fabs(bufL[i]), std::fabs(bufR[i])));
+    }
+    check(active && allFinite && peak > 0.01f, "DiagnosticProbe renders finite non-silent stereo audio");
+    (void)engine.handleCustomBridgeCall("setDiagnosticProbe", "{\"enabled\":0}");
+
+    const std::string json = engine.serializeStateJson();
+    check(!json.empty() && engine.deserializeStateJson(json), "State JSON round-trip succeeds");
+
+    std::printf("ABDRS760_DrySmoke: %d passed, %d failed\n", gPass, gFail);
+    return gFail == 0 ? 0 : 1;
+}
