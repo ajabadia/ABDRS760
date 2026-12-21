@@ -1,0 +1,13 @@
+Build/
+build-dry/
+build_*/
+wasm/build_wasm/
+WebUI/dist/
+WebUI/node_modules/
+node_modules/
+*.user
+*.pdb
+*.ilk
+*.obj
+*.tlog
+*.log
