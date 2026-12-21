@@ -1,4 +1,4 @@
-/* ABDRS760 Standalone: 100vh Viewport-Locked Shell. 0 color literals. */
+/* ABDRS760 Standalone: 100vh Viewport-Locked Shell, Top LCD Bar, Scrollable Body, FX Rack, 155px Keyboard. 0 color literals. */
 
 html, body, #app {
   margin: 0; padding: 0; inline-size: 100%; block-size: 100vh; overflow: hidden;
@@ -17,7 +17,7 @@ html { background: var(--color-bg-base); }
 }
 
 input, textarea, select, [contenteditable="true"] { user-select: text; }
-button, [role="button"], .abd-engine-btn { touch-action: manipulation; }
+button, [role="button"], .abd-engine-btn, .s760-route-btn { touch-action: manipulation; }
 :focus-visible { outline: 2px solid var(--accent, var(--color-accent)); outline-offset: 2px; }
 
 .abd-standalone-shell, .abd-standalone-stage {
@@ -29,33 +29,68 @@ button, [role="button"], .abd-engine-btn { touch-action: manipulation; }
   display: flex; flex-direction: column; gap: var(--space-3);
   flex: 1 1 auto; min-block-size: 0; overflow-y: auto; overflow-x: hidden;
   padding: var(--space-3); padding-block-end: var(--space-6);
-  inline-size: 100%; box-sizing: border-box;
+  max-inline-size: none; margin-inline: 0; inline-size: 100%; box-sizing: border-box;
 }
 
 .s760-nav-hud {
   display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2);
   flex-wrap: nowrap; flex-shrink: 0; min-inline-size: 0; overflow: visible;
 }
+.s760-clickable-pill { cursor: pointer; }
+.s760-nav-hud button[data-el="undo-btn"]:disabled,
+.s760-nav-hud button[data-el="redo-btn"]:disabled { opacity: 0.35; cursor: not-allowed; }
+.s760-hud-vu { display: inline-flex; align-items: center; }
+
+.s760-route-group { display: inline-flex; border: 1px solid var(--color-panel-border); border-radius: 4px; overflow: hidden; }
+.s760-route-btn {
+  border: 0; background: transparent; color: var(--color-text-muted); padding: 2px 7px;
+  font-size: var(--text-xs, 11px); font-weight: 600; cursor: pointer;
+}
+.s760-route-btn[aria-pressed="true"] { background: var(--accent, var(--color-accent)); color: var(--color-on-accent, var(--color-bg-base)); }
+
 .s760-top-lcd {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
   gap: var(--space-3); padding: var(--space-2) var(--space-3);
   background: var(--navbar-bg, var(--color-panel-bg)); border-block-end: 1px solid var(--color-panel-border);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-panel-surface-elevated) 60%, transparent), var(--shadow-elevation-1);
 }
-.s760-lcd-center { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: var(--space-3); }
-.s760-lcd-ops { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: var(--space-2); }
+.s760-lcd-left { grid-column: 1; justify-self: start; display: flex; align-items: center; gap: var(--space-2); }
+.s760-lcd-center { grid-column: 2; justify-self: center; display: flex; align-items: center; justify-content: center; gap: var(--space-3); flex-wrap: nowrap; }
 .s760-lcd-screen {
-  display: flex; align-items: center; gap: var(--space-2);
+  display: flex; align-items: center; gap: var(--space-2); flex-wrap: nowrap;
   padding: 4px 10px; background: var(--color-lcd-bg); color: var(--color-lcd-text);
   border: 1px solid var(--color-lcd-border); border-radius: 4px; font-family: var(--font-mono, monospace); font-size: 12px;
+}
+.s760-lcd-screen .abd-lcd-panel__pad { order: -1; margin-top: 0; }
+.s760-lcd-screen .abd-lcd-panel__screen { min-inline-size: 200px; }
+.s760-lcd-actions { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.s760-lcd-ops { grid-column: 3; justify-self: end; display: flex; align-items: center; flex-wrap: nowrap; gap: var(--space-2); }
+.s760-lcd-ops .abd-engine-btn[aria-pressed="true"] {
+  background: var(--accent, var(--color-accent)); color: var(--color-on-accent, var(--color-bg-base)); border-color: var(--accent, var(--color-accent));
+}
+
+[id="s760-fx-rack-host"] {
+  border-top: 1px solid var(--color-panel-border);
+  background: var(--color-panel-bg);
 }
 
 .keyboard-container.s760-keyboard-footer {
   height: 155px; display: flex; flex-direction: column; padding: 6px 12px; flex-shrink: 0;
-  box-sizing: border-box; background: var(--color-panel-bg);
+  box-sizing: border-box; position: relative; background: var(--color-panel-bg);
   border-block-start: 2px solid var(--color-panel-border);
 }
 .s760-keyboard-footer .keyboard-lower-section {
-  flex: 1; display: flex; gap: 10px; align-items: stretch; height: 100%; min-block-size: 0;
+  flex: 1; display: flex; gap: 10px; align-items: stretch; height: 100%; min-block-size: 0; position: relative;
 }
 .s760-keyboard-footer .wheels-block { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .s760-keyboard-footer #piano-keyboard { flex: 1; display: flex; align-items: stretch; min-inline-size: 0; height: 100%; }
+.keyboard-container.s760-keyboard-footer.collapsed { height: 36px; padding: 4px 12px; }
+.s760-keyboard-footer.collapsed .kbd-octave-controls,
+.s760-keyboard-footer.collapsed .kbd-transpose-controls,
+.s760-keyboard-footer.collapsed .wheels-block,
+.s760-keyboard-footer.collapsed .kbd-master-volume { display: none; }
+.s760-keyboard-footer.collapsed #piano-keyboard { height: 28px; }
+.s760-keyboard-footer .kbd-collapse-btn {
+  background: var(--color-panel-surface); border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-sm); color: var(--color-text-muted);
+}

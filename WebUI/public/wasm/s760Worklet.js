@@ -163,4 +163,4 @@ class S760WorkletProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('d70-wasm-processor', S760WorkletProcessor);
+registerProcessor('s760-wasm-processor', S760WorkletProcessor);

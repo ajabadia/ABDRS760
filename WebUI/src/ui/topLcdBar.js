@@ -8,14 +8,19 @@ export function mountTopLcdBar(hostEl, bridge, callbacks = {}) {
   const leftSlot = document.createElement('div'); leftSlot.className = 's760-lcd-left';
   const centerGroup = document.createElement('div'); centerGroup.className = 's760-lcd-center';
   const lcdHost = document.createElement('div'); lcdHost.className = 's760-lcd-screen'; lcdHost.setAttribute('aria-live', 'polite');
-  centerGroup.append(lcdHost);
+  const actionsStack = document.createElement('div'); actionsStack.className = 's760-lcd-actions';
+  centerGroup.append(lcdHost, actionsStack);
   const navGroup = document.createElement('div'); navGroup.className = 's760-lcd-ops';
   bar.append(leftSlot, centerGroup, navGroup);
   hostEl.appendChild(bar);
 
   let busState = null;
   const lcd = createLcdPanel(lcdHost, {
-    menu: [{ label: 'PATCHES', sub: (bridge.listFactoryPresets?.() || []).map((name, idx) => ({ label: name.slice(0, 18), type: 'action', paramId: `PRESET:${idx}` })) }],
+    menu: [
+      { label: 'PATCHES', sub: (bridge.listFactoryPresets?.() || []).map((name, idx) => ({ label: name.slice(0, 18), type: 'action', paramId: `PRESET:${idx}` })) },
+      { label: 'TVF CUTOFF', sub: [{ label: 'CUTOFF', paramId: 'cutoff', min: 0, max: 127 }, { label: 'RESO', paramId: 'resonance', min: 0, max: 127 }] },
+      { label: 'PANIC (ALL OFF)', type: 'action', paramId: 'PANIC' },
+    ],
     lines: 2, widthChars: 20,
     idle: () => {
       if (busState && busState.kind !== 'idle') {
@@ -26,10 +31,13 @@ export function mountTopLcdBar(hostEl, bridge, callbacks = {}) {
       const idx = bridge.getPresetIndex?.() ?? 0;
       return [`S-760 P${String(idx + 1).padStart(2, '0')}/${String(Math.max(1, cur.length)).padStart(2, '0')}`, (bridge.getPresetName?.() || 'Init S7xx Patch').slice(0, 20)];
     },
+    editValue: (item) => String(Math.round(bridge.getParam?.(item?.paramId) ?? 0)),
     hooks: {
+      onEdit: (paramId, delta) => { bridge.setParam?.(paramId, Math.max(0, Math.min(127, Number(bridge.getParam?.(paramId) ?? 0) + delta))); lcd.repaint?.(); },
       onAction: (item) => {
         const pid = String(item?.paramId || '');
-        if (pid.startsWith('PRESET:')) void bridge.loadFactoryPreset?.(Number(pid.split(':')[1]) || 0);
+        if (pid === 'PANIC') bridge.allNotesOff?.();
+        else if (pid.startsWith('PRESET:')) void bridge.loadFactoryPreset?.(Number(pid.split(':')[1]) || 0);
       },
     },
   });
@@ -47,17 +55,21 @@ export function mountTopLcdBar(hostEl, bridge, callbacks = {}) {
   const btnPrev = mkBtn('<', t('lcd.prev'), () => stepPreset(-1));
   const btnNext = mkBtn('>', t('lcd.next'), () => stepPreset(1));
   const btnInit = mkBtn(t('lcd.init'), t('navbar.initPatch'), () => callbacks.onAction?.('initPatch'));
+  const btnFx = mkBtn(t('lcd.fx'), 'FX Rack', () => callbacks.onAction?.('tabFx'));
   const btnBank = mkBtn(t('lcd.bank'), t('navbar.bankManager'), () => callbacks.onAction?.('openUnifiedBankManager'));
   const btnPanic = mkBtn(t('lcd.panic'), t('navbar.panic'), () => callbacks.onAction?.('panic'));
-  navGroup.append(btnPrev, btnNext, btnInit, btnBank, btnPanic);
+  const btnRnd = mkBtn(t('lcd.rnd'), t('navbar.randomize'), () => callbacks.onAction?.('randomize'));
+  navGroup.append(btnPrev, btnNext, btnInit, btnFx, btnBank, btnPanic, btnRnd);
 
   const unsubBus = callbacks.displayBus?.subscribe?.((st) => { busState = st; lcd.repaint?.(); }) || null;
   return {
     el: bar,
+    mountTelemetry: ({ compareBtn } = {}) => { if (compareBtn) actionsStack.appendChild(compareBtn); },
     sync: () => lcd.repaint?.(),
     setLocale: () => {
       btnPrev.setAttribute('aria-label', t('lcd.prev')); btnNext.setAttribute('aria-label', t('lcd.next'));
-      btnInit.textContent = t('lcd.init'); btnBank.textContent = t('lcd.bank'); btnPanic.textContent = t('lcd.panic');
+      btnInit.textContent = t('lcd.init'); btnFx.textContent = t('lcd.fx');
+      btnBank.textContent = t('lcd.bank'); btnPanic.textContent = t('lcd.panic'); btnRnd.textContent = t('lcd.rnd');
     },
     destroy: () => { unsubBus?.(); lcd.destroy?.(); bar.remove(); },
   };
