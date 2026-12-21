@@ -94,3 +94,12 @@ button, [role="button"], .abd-engine-btn, .s760-route-btn { touch-action: manipu
   background: var(--color-panel-surface); border: 1px solid var(--color-panel-border);
   border-radius: var(--radius-sm); color: var(--color-text-muted);
 }
+
+@media (max-width: 639px) {
+  #synth-keyboard-footer { height: 238px; }
+  .s760-keyboard-footer .keyboard-lower-section { flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 6px 10px; }
+  .s760-keyboard-footer .wheels-block { display: none; }
+  .keyboard-container.s760-keyboard-footer #piano-keyboard { order: -1; flex: 0 0 100%; height: 142px; --kbd-key-min-width: 0; }
+  .s760-keyboard-footer .kbd-octave-controls { flex-direction: row; align-self: center; gap: 6px; }
+  .s760-keyboard-footer .kbd-master-volume { flex: 1 1 auto; height: 76px; min-inline-size: 0; }
+}

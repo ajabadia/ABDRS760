@@ -108,7 +108,7 @@ export async function mountStandaloneS760(rootEl, options = {}) {
   shell.bodyEl.classList.add('s760-body', 'abd-theme-bg');
   topLcd = mountTopLcdBar(shell.topStripEl, bridge, { onAction: handleAction, displayBus });
   createNoticeService({ host: shell.topStripEl, t });
-  panel = new RolandS7xxEnginePanel(shell.bodyEl, bridge, { locale, showHeaderBar: false, showPresetsTab: false });
+  panel = new RolandS7xxEnginePanel(shell.bodyEl, bridge, { locale, showHeaderBar: false, showPresetsTab: false, displayBus });
   compareBtn = document.createElement('button'); compareBtn.type = 'button'; compareBtn.className = 'abd-engine-btn';
   compareBtn.setAttribute('aria-pressed', 'false'); compareBtn.textContent = t('navbar.compare');
   compareBtn.addEventListener('click', () => compareCtrl.toggle(compareBtn));
