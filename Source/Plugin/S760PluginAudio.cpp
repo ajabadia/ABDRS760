@@ -28,6 +28,14 @@ struct ScopedDenormalsOff {
     unsigned int prev_ { 0u };
 #endif
 };
+
+bool validateRolandChecksum(const std::uint8_t* data, std::size_t size) noexcept {
+    if (!data || size < 10u || data[0] != 0xF0u || data[size - 1u] != 0xF7u) return false;
+    std::uint32_t sum = 0u;
+    for (std::size_t i = 5u; i + 2u < size; ++i) sum += (data[i] & 0x7Fu);
+    const std::uint8_t expected = static_cast<std::uint8_t>((128u - (sum & 0x7Fu)) & 0x7Fu);
+    return (data[size - 2u] & 0x7Fu) == expected;
+}
 } // namespace
 
 void Abdrs760PluginEngine::noteOn(int m, float v, float a) noexcept { (void)uiQueue_.push({ UiCommand::Type::NoteOn, std::clamp(m, 0, 127), std::clamp(v, 0.0f, 1.0f), a }); }
@@ -115,6 +123,21 @@ void Abdrs760PluginEngine::handleRawMidi(const std::uint8_t* data, std::size_t s
 #else
             pendingProgramChange_.store(prog, std::memory_order_relaxed);
 #endif
+        }
+    }
+    else if (data[0] == 0xF0u && size >= 11u && data[1] == 0x41u && data[3] == 0x50u && data[4] == 0x12u && validateRolandChecksum(data, size))
+    {
+        const std::uint8_t addrHi = data[5] & 0x7Fu, addrMid = data[6] & 0x7Fu, addrLo = data[7] & 0x7Fu;
+        const std::uint8_t rawVal = data[8] & 0x7Fu;
+        const float norm = static_cast<float>(rawVal) / 127.0f;
+        if (addrHi == 0x00u && addrMid == 0x01u)
+        {
+            if (addrLo == 0x00u) (void)engine_.setParamByKey("patchLevel", static_cast<float>(rawVal));
+            else if (addrLo == 0x01u) (void)engine_.setParamByKey("patchPan", static_cast<float>(rawVal - 64));
+            else if (addrLo == 0x02u) (void)engine_.setParamByKey("cutoff", static_cast<float>(rawVal));
+            else if (addrLo == 0x03u) (void)engine_.setParamByKey("resonance", static_cast<float>(rawVal));
+            else if (addrLo == 0x04u) { fxChorusMix_ = norm; applyFxParamsLocked(); }
+            else if (addrLo == 0x05u) { fxRevMix_ = norm; applyFxParamsLocked(); }
         }
     }
 }
