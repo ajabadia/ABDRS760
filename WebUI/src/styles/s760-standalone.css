@@ -31,6 +31,28 @@ button, [role="button"], .abd-engine-btn, .s760-route-btn { touch-action: manipu
   padding: var(--space-3); padding-block-end: var(--space-6);
   max-inline-size: none; margin-inline: 0; inline-size: 100%; box-sizing: border-box;
 }
+.s760-body .abd-kit-pane-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: var(--space-3);
+  align-items: stretch;
+}
+.s760-body .abd-kit-pane-body > :not(.abd-kit-card) {
+  grid-column: 1 / -1;
+}
+.s760-body .abd-kit-card {
+  min-inline-size: 0;
+  inline-size: 100%;
+  box-sizing: border-box;
+}
+.s760-body .abd-kit-card .abd-segmented {
+  flex-wrap: wrap;
+}
+@media (min-width: 640px) {
+  .s760-body .abd-kit-pane-body > .abd-kit-card:last-child {
+    grid-column: span 2;
+  }
+}
 
 .s760-nav-hud {
   display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2);
