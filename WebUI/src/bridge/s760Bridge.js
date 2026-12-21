@@ -106,6 +106,14 @@ export function createS760Bridge() {
       if (isNative) void rpc('noteOff', { note: n }); else wasm?.post({ type: 'NOTE_OFF', note: n });
     },
     allNotesOff: () => { if (isNative) void rpc('allNotesOff', {}); else wasm?.post({ type: 'ALL_NOTES_OFF' }); },
+    mountBankBinary: async (bytesOrBuffer) => {
+      if (isNative || !wasm || !bytesOrBuffer) return false;
+      if (!wasm.isReady) await wasm.initAudio();
+      const u8 = bytesOrBuffer instanceof Uint8Array ? bytesOrBuffer : new Uint8Array(bytesOrBuffer);
+      const copy = u8.slice().buffer;
+      wasm.post({ type: 'MOUNT_BANK', binary: copy }, [copy]);
+      return true;
+    },
     setPitchBend: (v) => {
       const raw14 = Math.max(0, Math.min(16383, Math.round(8192 + Math.max(-1, Math.min(1, Number(v) || 0)) * 8191)));
       if (isNative) void rpc('handleRawMidi', { bytes: [0xe0, raw14 & 0x7f, (raw14 >> 7) & 0x7f] }); else wasm?.post({ type: 'RAW_MIDI', bytes: [0xe0, raw14 & 0x7f, (raw14 >> 7) & 0x7f] });

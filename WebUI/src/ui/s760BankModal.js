@@ -57,9 +57,21 @@ export function openS760UnifiedBankModal({ bridge, locale = 'es', onClose } = {}
     onLoadSlot: async (slot, slotIdx, bank) => {
       if (!slot) return false;
       const rel = String(bank?.relPath || '');
-      if (bank && !bank.isBuiltIn && rel && !rel.startsWith('builtin:') && mountedBankRel !== rel && workspaceRoot) {
-        await bridge?.rpc?.('mountBankFromFile', { filePath: `${workspaceRoot}/${rel.replace(/\\/g, '/').replace(/^\/+/, '')}` }).catch(() => {});
-        mountedBankRel = rel;
+      if (bank && !bank.isBuiltIn && rel && !rel.startsWith('builtin:') && mountedBankRel !== rel) {
+        if (bridge?.isNative && workspaceRoot) {
+          await bridge?.rpc?.('mountBankFromFile', { filePath: `${workspaceRoot}/${rel.replace(/\\/g, '/').replace(/^\/+/, '')}` }).catch(() => {});
+          mountedBankRel = rel;
+        } else if (!bridge?.isNative && typeof bridge?.mountBankBinary === 'function') {
+          const readRes = await storageDriver.readFile?.(rel, 'base64').catch(() => null);
+          const b64 = typeof readRes === 'string' ? readRes : (readRes?.data || readRes?.content || readRes?.base64 || '');
+          if (b64) {
+            const binStr = atob(b64);
+            const bytes = new Uint8Array(binStr.length);
+            for (let i = 0; i < binStr.length; ++i) bytes[i] = binStr.charCodeAt(i);
+            await bridge.mountBankBinary(bytes);
+            mountedBankRel = rel;
+          }
+        }
       }
       const idx = Number.isFinite(Number(slot?.programIndex)) ? Number(slot.programIndex) : Number(slot?.index ?? slotIdx);
       if (Number.isFinite(idx)) { await bridge?.loadFactoryPreset?.(idx); return true; }
