@@ -11,7 +11,7 @@
 - [ ] `wasm/CMakeLists.txt` + `build_wasm.bat` + `WebUI/public/wasm/*Worklet.js`.
 
 ## Fase 3 — WebUI & Cumplimiento Suite
-- [ ] `StandaloneSynthShell` + `RolandS7xxEnginePanel` (`showHeaderBar: false`, `showPresetsTab: false`).
+- [ ] `StandaloneSynthShell` + `RolandS7xxEnginePanel` (`showHeaderBar: false`, `showTabBar: false`).
 - [ ] `UnifiedBankModal` + `ensureWorkspaceGate` + `HardwareMidiModal` (`scanHardware`, `sendBulkDump`, `fetchBulkDump`).
 - [ ] Tema Claro/Oscuro en `themeCatalog.js`, `0` colores literales CSS, `i18n` ES/EN.
 - [ ] Faceplate `.webp`, `favicon.png` e icono standalone `.ico`.

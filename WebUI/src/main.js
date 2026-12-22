@@ -82,6 +82,7 @@ export async function mountStandaloneS760(rootEl, options = {}) {
     else if (action === 'openPianoRoll') toolsModals.openPianoRoll();
     else if (action === 'openMpcPads') toolsModals.openMpcPads();
     else if (action === 'openMidiEffects') toolsModals.openMidiEffects();
+    else if (action === 'openMidiLearn') toolsModals.openMidiLearn?.();
     else if (action === 'openMidiMonitor') toolsModals.openMidiMonitor();
     else if (action === 'diagnosticProbe') toolsModals.openDiagnosticProbe();
     else if (action === 'openScope') toolsModals.openScope();
@@ -108,7 +109,7 @@ export async function mountStandaloneS760(rootEl, options = {}) {
   shell.bodyEl.classList.add('s760-body', 'abd-theme-bg');
   topLcd = mountTopLcdBar(shell.topStripEl, bridge, { onAction: handleAction, displayBus });
   createNoticeService({ host: shell.topStripEl, t });
-  panel = new RolandS7xxEnginePanel(shell.bodyEl, bridge, { locale, showHeaderBar: false, showPresetsTab: false, displayBus });
+  panel = new RolandS7xxEnginePanel(shell.bodyEl, bridge, { locale, showHeaderBar: false, showTabBar: false, displayBus });
   compareBtn = document.createElement('button'); compareBtn.type = 'button'; compareBtn.className = 'abd-engine-btn';
   compareBtn.setAttribute('aria-pressed', 'false'); compareBtn.textContent = t('navbar.compare');
   compareBtn.addEventListener('click', () => compareCtrl.toggle(compareBtn));
@@ -139,7 +140,7 @@ export async function mountStandaloneS760(rootEl, options = {}) {
     unsubs.forEach((u) => u?.()); fxRack.destroy(); toolsModals.destroy(); patchHistory.destroy(); topLcd?.destroy?.(); panel?.destroy?.(); kbd?.destroy?.(); hud.destroy(); themeMgr.destroy(); displayBus.destroy();
     if (!options.bridge) bridge.destroy?.();
   });
-  document.body?.classList.add('is-ready');
+  toolsModals.startMidiLearn?.(); document.body?.classList.add('is-ready');
   return { shell, panel, bridge, kbd, destroy: () => shell.destroy() };
 }
 if (typeof document !== 'undefined' && document.getElementById('app')) void mountStandaloneS760(document.getElementById('app'));

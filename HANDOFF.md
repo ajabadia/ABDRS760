@@ -6,6 +6,6 @@
 - **Next**:
   1. Conectar remoto GitHub (`ajabadia/ABDRS760`).
   2. Añadir `DspSources.cmake`, `dry/CMakeLists.txt`, `wasm/CMakeLists.txt` y `Source/Plugin/`.
-  3. Crear `WebUI/` (con `showPresetsTab: false`, `ensureWorkspaceGate`, `UnifiedBankModal`, `MultiBusFxRackModal`, `bootSplash` con faceplate, `favicon.png`).
+  3. Crear `WebUI/` (con `showTabBar: false`, `ensureWorkspaceGate`, `UnifiedBankModal`, `MultiBusFxRackModal`, `bootSplash` con faceplate, `favicon.png`).
   4. Reutilizar / importar bancos Roland S-7xx en `WORKING FOLDER/ABDSynths/ABDRS760/Banks/`.
   5. Pasar `SUITE_COMPLIANCE_CHECKLIST.md` y smoke tests.

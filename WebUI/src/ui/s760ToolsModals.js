@@ -1,3 +1,5 @@
+import { createStandaloneMidiLearn } from '@abdsynths/shared/components/midiLearn.js';
+import { PARAMETERS_SPEC } from '../contracts/registry.gen.js';
 import '@abdsynths/shared/components/Arpeggiator/styles/groove-arpeggiator-modal.css';
 import '@abdsynths/shared/components/MidiFaceplates/styles/midi-faceplates.css';
 import '@abdsynths/shared/assets/styles/components/mpc-pad-matrix.css';
@@ -19,6 +21,7 @@ export function createS760ToolsController(bridge, hooks = {}) {
   const bpm = 120;
   const midiFx = createStandaloneMidiFxChain({ partCount: 1, bpm, emitNoteOn: (_p, n, v) => bridge.noteOn?.(n, v), emitNoteOff: (_p, n) => bridge.noteOff?.(n), isNativeChasePart: () => false });
   const midiModalBridge = midiFx.createModalBridge(0);
+  const midiLearn = createStandaloneMidiLearn(bridge, { parameters: PARAMETERS_SPEC.parameters, synthName: 'ABDRS760', storagePrefix: 'abdrs760.midiLearn.', getLocale });
   const fxBridge = { ...bridge, noteOn: (n, v) => midiFx.noteOn(0, n, v), noteOff: (n) => midiFx.noteOff(0, n) };
   const arpEngine = createStandaloneArpRunner(fxBridge, { bpm });
   const seqState = { bars: 1, ppq: 96, mode: 'chromatic', notes: [] };
@@ -79,6 +82,9 @@ export function createS760ToolsController(bridge, hooks = {}) {
       if (!midiModal) midiModal = new MidiFaceplateModal({ partIndex: 0, partCount: 1, mode: 'fx_rack', algoId, locale: getLocale(), bridge: midiModalBridge });
       midiModal.toggle(0, algoId, midiModalBridge);
     },
+    openMidiLearn: () => midiLearn.toggleDrawer(),
+    startMidiLearn: () => midiLearn.start(),
+    handleMidiBytes: (d, p) => midiLearn.handleMidiBytes(d, p),
     openMidiMonitor: () => {
       if (!midiMon) { midiMon = new MidiMonitorModal({ id: 's760-midi-monitor', title: 'ABDRS760 — MIDI Monitor', locale: getLocale() }); midiMon.wrapBridge(bridge, { dir: 'int', source: 'ABDRS760' }); }
       midiMon.toggle();
@@ -99,8 +105,8 @@ export function createS760ToolsController(bridge, hooks = {}) {
       scopeDlg.open?.();
     },
     openSettings,
-    handleKeyboardNote: (n, down) => arpEngine.handleNote(n, down),
+    handleKeyboardNote: (n, down, v = 0.85) => { if (arpEngine.handleNote(n, down)) return true; if (down) midiFx.noteOn(0, n, v); else midiFx.noteOff(0, n); return true; },
     setLocale: (loc) => { arpModal?.setLocale?.(loc); pr?.setLocale?.(loc); padModal?.setLocale?.(loc); midiModal?.setLocale?.(loc); midiMon?.setLocale?.(loc); },
-    destroy: () => { stopPlayback(); arpEngine.destroy?.(); midiFx.destroy?.(); arpModal?.destroy?.(); pr?.destroy?.(); padModal?.destroy?.(); midiModal?.destroy?.(); midiMon?.destroy?.(); settingsModal?.destroy?.(); scopeView?.destroy?.(); scopeDlg?.destroy?.(); probeDlg?.destroy?.(); },
+    destroy: () => { stopPlayback(); arpEngine.destroy?.(); midiFx.destroy?.(); arpModal?.destroy?.(); pr?.destroy?.(); padModal?.destroy?.(); midiModal?.destroy?.(); midiMon?.destroy?.(); midiLearn.destroy(); settingsModal?.destroy?.(); scopeView?.destroy?.(); scopeDlg?.destroy?.(); probeDlg?.destroy?.(); },
   };
 }

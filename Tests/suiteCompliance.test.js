@@ -12,11 +12,11 @@ describe('ABDRS760 suite compliance', () => {
     }
   });
 
-  it('uses boot splash, WorkspaceGate, UnifiedBankModal and showPresetsTab: false', () => {
+  it('uses boot splash, WorkspaceGate, UnifiedBankModal and showTabBar: false', () => {
     expect(read('WebUI/index.html')).toContain('abd-boot-splash');
     const main = read('WebUI/src/main.js');
     expect(main).toContain('ensureWorkspaceGate');
-    expect(main).toContain('showPresetsTab: false');
+    expect(main).toContain('showTabBar: false');
     expect(main).toContain('scanHardware');
     expect(main).toContain('sendBulkDump');
     expect(main).toContain('fetchBulkDump');

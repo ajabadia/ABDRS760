@@ -2,18 +2,28 @@
   "name": "abdrs760",
   "version": "0.1.0",
   "private": true,
+  "description": "ABDRS760 — Roland S-760 / S-7xx Sampler (ABDShared::RolandS7xxSynth)",
   "type": "module",
   "scripts": {
-    "dev": "vite --port 5367",
+    "dev": "vite",
     "build": "vite build",
-    "test": "vitest run"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ajabadia/ABDRS760.git"
+  },
+  "author": "ajabadia",
+  "license": "UNLICENSED",
   "dependencies": {
+    "@abdsynths/bank-manager-workspace": "workspace:*",
     "@abdsynths/midi-keyb": "workspace:*",
     "@abdsynths/shared": "workspace:*"
   },
   "devDependencies": {
-    "jsdom": "^25.0.0",
+    "jsdom": "^24.1.3",
     "vite": "^5.4.0",
     "vitest": "^1.6.1"
   }

@@ -41,8 +41,44 @@ int main()
     check(active && allFinite && peak > 0.01f, "DiagnosticProbe renders finite non-silent stereo audio");
     (void)engine.handleCustomBridgeCall("setDiagnosticProbe", "{\"enabled\":0}");
 
+    // Every factory preset loads and renders finite audio with a held note (no NaN/Inf, no crash).
+    {
+        bool allLoaded = true, allFinite = true;
+        for (int p = 0; p < engine.getFactoryPresetCount(); ++p)
+        {
+            engine.allNotesOff();
+            allLoaded = engine.loadFactoryPreset(p) && allLoaded;
+            engine.noteOn(60, 0.9f, 0.0f);
+            for (int b = 0; b < 8; ++b)
+            {
+                (void)engine.renderBlock(bufL.data(), bufR.data(), 256);
+                for (std::size_t i = 0; i < 256; ++i)
+                    if (!std::isfinite(bufL[i]) || !std::isfinite(bufR[i])) allFinite = false;
+            }
+            engine.noteOff(60);
+        }
+        check(allLoaded, "All factory presets load");
+        check(allFinite, "All factory presets render finite audio with a held note");
+        float cut = 0.0f;
+        check(engine.getParamByKey("cutoff", cut) && std::isfinite(cut), "Params stay finite after preset sweep");
+    }
+
     const std::string json = engine.serializeStateJson();
     check(!json.empty() && engine.deserializeStateJson(json), "State JSON round-trip succeeds");
+
+    // Canonical *Json RPC contract (aligned with ABDRD50 / ABDRD110)
+    {
+        const std::string presets = engine.handleCustomBridgeCall("getFactoryPresets", "");
+        const std::string bank = engine.handleCustomBridgeCall("getBankStatus", "");
+        const std::string tel = engine.handleCustomBridgeCall("getTelemetryJson", "");
+        const std::string st = engine.handleCustomBridgeCall("getStateJson", "");
+        const std::string unk = engine.handleCustomBridgeCall("noSuchMethod", "");
+        check(presets.find("\"presets\":[{\"index\":0,") != std::string::npos, "RPC getFactoryPresets returns { presets: [...] }");
+        check(bank.find("\"presetCount\":") != std::string::npos, "RPC getBankStatus reports presetCount");
+        check(tel.find("\"peakL\"") != std::string::npos, "RPC getTelemetryJson returns telemetry");
+        check(!st.empty() && st.front() == '{', "RPC getStateJson returns JSON state");
+        check(unk.find("unknown_method") != std::string::npos, "RPC unknown method reports unknown_method");
+    }
 
     std::printf("ABDRS760_DrySmoke: %d passed, %d failed\n", gPass, gFail);
     return gFail == 0 ? 0 : 1;

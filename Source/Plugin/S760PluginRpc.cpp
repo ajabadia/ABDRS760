@@ -31,7 +31,7 @@ std::string Abdrs760PluginEngine::handleCustomBridgeCall(std::string_view method
     bool parsed = false;
     try { if (!argsJson.empty()) { args = choc::json::parse(argsJson); parsed = true; } } catch (...) { parsed = false; }
 
-    if (method == "getState" || method == "getStateJson" || method == "getSynthState" || method == "getEngineStateJson")
+    if (method == "getStateJson" || method == "getSynthState" || method == "getEngineStateJson")
     {
         if (pendingProgramChange_.load(std::memory_order_relaxed) >= 0)
         {
@@ -39,29 +39,6 @@ std::string Abdrs760PluginEngine::handleCustomBridgeCall(std::string_view method
             applyPendingProgramChangeLocked();
         }
         return serializeStateJson();
-    }
-    if (method == "getTelemetry")
-    {
-        if (pendingProgramChange_.load(std::memory_order_relaxed) >= 0)
-        {
-            std::lock_guard<std::mutex> lk(engineMutex_);
-            applyPendingProgramChangeLocked();
-        }
-        return getTelemetryJson();
-    }
-    if (method == "listFactoryPresets" || method == "getFactoryPresetMeta")
-    {
-        std::ostringstream os; os << '[';
-        const int n = getFactoryPresetCount();
-        for (int i = 0; i < n; ++i)
-        {
-            if (i > 0) os << ',';
-            const auto name = choc::json::getEscapedQuotedString(getFactoryPresetName(i) ? getFactoryPresetName(i) : "");
-            if (method == "getFactoryPresetMeta") os << "{\"index\":" << i << ",\"name\":" << name << ",\"category\":" << getFactoryPresetCategory(i) << '}';
-            else os << name;
-        }
-        os << ']';
-        return os.str();
     }
     if (method == "loadFactoryPreset")
     {
@@ -107,8 +84,36 @@ std::string Abdrs760PluginEngine::handleCustomBridgeCall(std::string_view method
         probe_.setLevel(static_cast<float>(args["level"].getWithDefault<double>(0.25)));
         return "{\"ok\":true}";
     }
+    // Canonical *Json RPC contract (aligned with ABDRD50 / ABDRD110).
+    if (method == "getTelemetryJson")
+    {
+        if (pendingProgramChange_.load(std::memory_order_relaxed) >= 0)
+        {
+            std::lock_guard<std::mutex> lk(engineMutex_);
+            applyPendingProgramChangeLocked();
+        }
+        return getTelemetryJson();
+    }
+    if (method == "getBankStatus")
+        return std::string("{\"bankMounted\":") + (isBankMounted() ? "true" : "false")
+            + ",\"waveCount\":" + std::to_string(mountedWaveCount())
+            + ",\"presetCount\":" + std::to_string(getFactoryPresetCount()) + "}";
+    if (method == "getFactoryPresets")
+    {
+        std::ostringstream os;
+        os << "{\"bankMounted\":" << (isBankMounted() ? "true" : "false") << ",\"presets\":[";
+        const int n = getFactoryPresetCount();
+        for (int i = 0; i < n; ++i)
+        {
+            if (i > 0) os << ',';
+            os << "{\"index\":" << i << ",\"name\":" << choc::json::getEscapedQuotedString(getFactoryPresetName(i) ? getFactoryPresetName(i) : "")
+               << ",\"categoryId\":" << getFactoryPresetCategory(i) << '}';
+        }
+        os << "]}";
+        return os.str();
+    }
     if (method == "allNotesOff") { allNotesOff(); return "{\"ok\":true}"; }
-    return "{\"ok\":false}";
+    return "{\"ok\":false,\"error\":\"unknown_method\"}";
 }
 
 } // namespace abd::s760::plugin

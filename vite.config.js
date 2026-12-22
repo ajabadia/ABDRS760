@@ -47,7 +47,7 @@ function copyStaticAssetsPlugin() {
       const copyAsset = (rel) => {
         const pA = path.join(sharedAssetsDir, rel);
         const src = fs.existsSync(pA) ? pA : path.join(sharedAssetsRoot, rel);
-        if (!fs.existsSync(src)) continue;
+        if (!fs.existsSync(src)) return;
         const dst = path.join(distDir, 'assets', rel);
         fs.mkdirSync(path.dirname(dst), { recursive: true });
         fs.copyFileSync(src, dst);

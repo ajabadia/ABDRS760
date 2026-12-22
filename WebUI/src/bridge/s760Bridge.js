@@ -1,5 +1,6 @@
 import { BaseWasmAudioBridge, createWebViewBridgeClient, detectHostKind } from '@abdsynths/shared/utils';
 import { ROLAND_S7XX_FACTORY_PRESETS, ROLAND_S7XX_PARAM_SPECS } from '@abdsynths/shared/components/synth-engines';
+import { parsePresetList } from './rpcResult.js';
 
 const FX_DEFAULTS = {
   'chorus.enabled': 0, 'chorus.mode': 0, 'chorus.rate': 0.35, 'chorus.depth': 0.45, 'chorus.mix': 0.20,
@@ -47,10 +48,10 @@ export function createS760Bridge() {
       else if (msg?.type === 'TELEMETRY') telListeners.forEach((fn) => fn(msg));
     });
   } else if (isNative) {
-    void Promise.resolve(rpc('getState', {})).then(applyJson).catch(() => {});
-    void Promise.resolve(rpc('getFactoryPresetMeta', {})).then((r) => {
-      const arr = typeof r === 'string' ? JSON.parse(r) : r;
-      if (Array.isArray(arr) && arr.length) factoryMeta = arr;
+    void Promise.resolve(rpc('getStateJson', {})).then(applyJson).catch(() => {});
+    void Promise.resolve(rpc('getFactoryPresets', {})).then((r) => {
+      const arr = parsePresetList(r);
+      if (arr.length) factoryMeta = arr;
     }).catch(() => {});
   }
 

@@ -10,41 +10,14 @@
 namespace abd::s760::plugin
 {
 
-const std::array<ParamSpec, Abdrs760PluginEngine::kParamCount> Abdrs760PluginEngine::kSpecs {{
-    {  0u, "patchLevel",      "Patch Level",    "Master",    0.0f,  127.f, 127.f, true,  false },
-    {  1u, "patchPan",        "Patch Pan",      "Master",  -64.0f,   63.f,   0.f, true,  false },
-    {  2u, "hardwareMode",    "Model Mode",     "Master",    0.0f,    1.f,   0.f, true,  false },
-    {  3u, "coarseTune",      "Coarse Tune",    "Pitch",   -48.0f,   48.f,   0.f, true,  false },
-    {  4u, "fineTune",        "Fine Tune",      "Pitch",   -50.0f,   50.f,   0.f, true,  false },
-    {  5u, "filterMode",      "TVF Mode",       "Filter",    0.0f,    3.f,   1.f, true,  false },
-    {  6u, "cutoff",          "TVF Cutoff",     "Filter",    0.0f,  127.f, 127.f, true,  false },
-    {  7u, "resonance",       "TVF Resonance",  "Filter",    0.0f,  127.f,   0.f, true,  false },
-    {  8u, "tvfEnvDepth",     "TVF Env Depth",  "Filter",  -64.0f,   63.f,   0.f, true,  false },
-    {  9u, "tvaT1",           "TVA Attack",     "TVA Env",   0.0f,  127.f, 127.f, true,  false },
-    { 10u, "tvaT2",           "TVA Decay",      "TVA Env",   0.0f,  127.f,  80.f, true,  false },
-    { 11u, "tvaL3",           "TVA Sustain",    "TVA Env",   0.0f,  127.f, 100.f, true,  false },
-    { 12u, "tvaT4",           "TVA Release",    "TVA Env",   0.0f,  127.f,  75.f, true,  false },
-    { 13u, "lfoWaveform",     "LFO Wave",       "LFO",       0.0f,    7.f,   0.f, true,  false },
-    { 14u, "lfoRate",         "LFO Rate",       "LFO",       0.0f,  127.f,  45.f, true,  false },
-    { 15u, "lfoTvfDepth",     "LFO TVF Depth",  "LFO",     -64.0f,   63.f,   0.f, true,  false },
-    { 16u, "chorus.enabled",  "Chorus Power",   "Effects",   0.0f,    1.f,   0.f, true,  true  },
-    { 17u, "chorus.mode",     "Chorus Mode",    "Effects",   0.0f,    7.f,   0.f, true,  false },
-    { 18u, "chorus.rate",     "Chorus Rate",    "Effects",   0.0f,    1.f,  0.35f, false, false },
-    { 19u, "chorus.depth",    "Chorus Depth",   "Effects",   0.0f,    1.f,  0.45f, false, false },
-    { 20u, "chorus.mix",      "Chorus Mix",     "Effects",   0.0f,    1.f,  0.20f, false, false },
-    { 21u, "reverb.enabled",  "Reverb Power",   "Effects",   0.0f,    1.f,   1.f, true,  true  },
-    { 22u, "reverb.program",  "Reverb Program", "Effects",   0.0f,    7.f,   2.f, true,  false },
-    { 23u, "reverb.mix",      "Reverb Mix",     "Effects",   0.0f,    1.f,  0.22f, false, false },
-}};
-
 Abdrs760PluginEngine::Abdrs760PluginEngine()
 {
     for (std::size_t i = 0; i < kParamCount; ++i)
     {
-        const auto& s = kSpecs[i];
+        const auto& s = ABDRS760::Registry::kParameters[i];
         std::uint32_t f = abd::plugin::kParamAutomatable;
-        if (s.flag) f |= abd::plugin::kParamBoolean; else if (s.step) f |= abd::plugin::kParamStepped;
-        descriptors_[i] = { s.idx, s.id, s.name, s.grp, s.lo, s.hi, s.def, f };
+        if (s.valueType == 3u) f |= abd::plugin::kParamBoolean; else if (s.isDiscrete) f |= abd::plugin::kParamStepped;
+        descriptors_[i] = { s.index, s.id, s.name, s.group, s.minValue, s.maxValue, s.defaultValue, f };
     }
     engine_.attachWavePool(&wavePool_);
     (void)engine_.loadFactoryPreset(0);
@@ -169,8 +142,8 @@ void Abdrs760PluginEngine::setTransportContext(const abd::engines::EngineTranspo
     if (std::abs(ctx.pitchBendSemitones) < 1e-4f && std::abs(liveTransport_.pitchBendSemitones) > 1e-4f) eff.pitchBendSemitones = liveTransport_.pitchBendSemitones;
     engine_.setTransportContext(eff);
 }
-void Abdrs760PluginEngine::setParamByIndex(std::uint32_t i, float v) noexcept { if (i < kParamCount) (void)setParamByKey(kSpecs[i].id, v); }
-float Abdrs760PluginEngine::getParamByIndex(std::uint32_t i) const noexcept { float v = 0.0f; return (i < kParamCount && getParamByKey(kSpecs[i].id, v)) ? v : 0.0f; }
+void Abdrs760PluginEngine::setParamByIndex(std::uint32_t i, float v) noexcept { if (i < kParamCount) (void)setParamByKey(ABDRS760::Registry::kParameters[i].id, v); }
+float Abdrs760PluginEngine::getParamByIndex(std::uint32_t i) const noexcept { float v = 0.0f; return (i < kParamCount && getParamByKey(ABDRS760::Registry::kParameters[i].id, v)) ? v : 0.0f; }
 
 } // namespace abd::s760::plugin
 

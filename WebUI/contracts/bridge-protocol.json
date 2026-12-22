@@ -1,0 +1,27 @@
+{
+  "schema": "abd.bridgeProtocol.v1",
+  "protocolVersion": "2.0.0",
+  "engineId": "roland_s7xx_synth",
+  "pluginId": "com.abdsynths.abdrs760",
+  "rpcMethods": [
+    "allNotesOff",
+    "bootstrapWorkspace",
+    "getBankStatus",
+    "getEngineStateJson",
+    "getFactoryPresets",
+    "getParamByKey",
+    "getStateJson",
+    "getSynthState",
+    "getTelemetryJson",
+    "handleRawMidi",
+    "loadFactoryPreset",
+    "mountBankFromFile",
+    "noteOff",
+    "noteOn",
+    "setDiagnosticProbe",
+    "setEngineParamByKey",
+    "setEngineStateJson",
+    "setParamByKey",
+    "setStateJson"
+  ]
+}

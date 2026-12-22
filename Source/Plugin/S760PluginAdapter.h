@@ -4,7 +4,9 @@
 #include "DspEffects/DspRolandJvChorus.h"
 #include "DspEffects/DspRolandJvReverb.h"
 #include "PluginWrapper/IPluginEngine.h"
+#include "PluginWrapper/PluginEngineBase.h"
 #include "PluginWrapper/SpscQueue.h"
+#include "../Generated/ParameterRegistry.gen.h"
 #include "SynthEngines/RolandS7xx/RolandS7xxSoundEngine.h"
 #include "SynthEngines/StructuredRompler/RomplerBankIndex.h"
 #include "SynthEngines/StructuredRompler/RomplerWavePool.h"
@@ -20,8 +22,6 @@
 namespace abd::s760::plugin
 {
 
-struct ParamSpec { std::uint32_t idx; const char* id; const char* name; const char* grp; float lo, hi, def; bool step; bool flag; };
-
 struct UiCommand
 {
     enum class Type : std::uint8_t { NoteOn, NoteOff, AllNotesOff, Sustain, LoadPreset, PitchBend, ModWheel };
@@ -32,11 +32,10 @@ struct UiCommand
 };
 static_assert(std::is_trivially_copyable_v<UiCommand>, "UiCommand must be trivially copyable");
 
-class Abdrs760PluginEngine final : public abd::plugin::IPluginEngine
+class Abdrs760PluginEngine final : public abd::plugin::PluginEngineBase
 {
 public:
-    static constexpr std::size_t kParamCount = 24u;
-    static const std::array<ParamSpec, kParamCount> kSpecs;
+    static constexpr std::size_t kParamCount = ABDRS760::Registry::kParameterCount;
 
     Abdrs760PluginEngine();
     ~Abdrs760PluginEngine() override = default;
@@ -48,7 +47,7 @@ public:
     [[nodiscard]] const char* getEngineDisplayName() const noexcept override { return "ABDRS760"; }
     [[nodiscard]] bool supportsDrumMode() const noexcept override { return false; }
     [[nodiscard]] abd::engines::EngineDescriptor getDescriptor() const noexcept override
-    { return { "roland_s7xx_synth", "ABDRS760 (Roland S-760 / S-7xx Sampler)", false, false, 32 }; }
+    { return { "roland_s7xx_synth", "ABDRS760 (Roland S-760 / S-7xx Sampler)", false, true, 32 }; }
 
     [[nodiscard]] int getFactoryPresetCount() const noexcept override { return engine_.getFactoryPresetCount(); }
     [[nodiscard]] const char* getFactoryPresetName(int i) const noexcept override { return engine_.getFactoryPresetName(i); }

@@ -6,7 +6,7 @@ Emulación standalone y plugin (`CLAP`, `VST3`, `AUv2`, `VST2`, `WASM`) de la fa
 - **Motor C++20:** `ABDShared/Code/SynthEngines/RolandS7xx/` (`roland_s7xx_synth`, `RolandS7xxSoundEngine`).
 - **Panel UI compartido:** `ABDShared/Components/SynthEngines/RolandS7xx/RolandS7xxEnginePanel.js`.
 - **Host multi-motor:** integrado en `ABDMCX0X`.
-- **Standalone / WebUI:** este repositorio (`ABDRS760`), con `StandaloneSynthShell`, `UnifiedBankModal` y `showPresetsTab: false`.
+- **Standalone / WebUI:** este repositorio (`ABDRS760`), con `StandaloneSynthShell`, `UnifiedBankModal` y `showTabBar: false`.
 
 ## Características DSP
 - Polifonía de 32 voces con capas SMT (`SmtLayer`) y rangos de nota por zona.
