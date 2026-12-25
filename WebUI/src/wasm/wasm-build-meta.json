@@ -3,6 +3,6 @@
   "productId": "abdrs760",
   "wasmFile": "WebUI/src/wasm/abdrs760_dsp.wasm",
   "wasmSha256": "84a0b41177665fdde6f24b00e89105c74f60232c6ca36ebb117736c27fcc025f",
-  "dspSourcesSha256": "073835829f68fc2167cc24cf4547bf20596a295c57400e0079468dea27f388ca",
-  "sharedCommit": "49ac04b1"
+  "dspSourcesSha256": "cb7e277571e3a70fd482f5bfb8720cd92496a5fd6c015d0cb389b584489259d0",
+  "sharedCommit": "eec85a43"
 }
