@@ -33,9 +33,9 @@ if %ERRORLEVEL% neq 0 (
 )
 
 REM [1/5] Verify Parameter Registry codegen sync
-if exist "Source\State\parameters_schema.json" (
+if exist "..\ABDShared\Contracts\roland_s760_parameter_spec.json" (
     echo [1/5] Checking Parameter Registry codegen sync...
-    node "..\ABDShared\Scripts\registry\cli.mjs" --input Source\State\parameters_schema.json --cpp Source\Generated\ParameterRegistry.gen.h --js WebUI\src\contracts\registry.gen.js --namespace ABDRS760::Registry --check
+    node "..\ABDShared\Scripts\registry\cli.mjs" --input ..\ABDShared\Contracts\roland_s760_parameter_spec.json --cpp Source\Generated\ParameterRegistry.gen.h --js WebUI\src\contracts\registry.gen.js --namespace ABDRS760::Registry --check
     if !ERRORLEVEL! neq 0 goto error_exit
 )
 

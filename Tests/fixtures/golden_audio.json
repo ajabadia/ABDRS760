@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "engineId": "roland_s7xx_synth",
+  "rmsL": 0.01310201,
+  "rmsR": 0.01303260,
+  "peakL": 0.49401507,
+  "peakR": 0.49401507,
+  "dcL": -0.00038220,
+  "dcR": -0.00038168,
+  "lowBandRms": 0.01052379,
+  "midBandRms": 0.00636355,
+  "highBandRms": 0.00170360,
+  "zeroCrossRate": 0.01980556,
+  "nanInfCount": 0
+}

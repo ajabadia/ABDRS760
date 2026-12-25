@@ -1,0 +1,46 @@
+{
+  "$schema": "../ABDShared/Contracts/synth_manifest.schema.json",
+  "schemaVersion": "1.0.0",
+  "productId": "abdrs760",
+  "archetype": "dedicated_synth",
+  "brand": {
+    "title": "ABDRS760",
+    "subtitle": "Roland S-760 / S-7xx Digital Sampler"
+  },
+  "theme": {
+    "defaultFamily": "s760",
+    "defaultPolarity": "dark",
+    "chassisMaterial": "anodized-dark",
+    "cheekStyle": "none"
+  },
+  "engine": {
+    "typeId": "roland_s7xx_synth",
+    "contractId": "roland_s760",
+    "parameterSpecId": "roland_s760_parameter_spec",
+    "modulationMatrixId": null,
+    "surfaceMode": "unitkit_blocks"
+  },
+  "banks": {
+    "mode": "sampler",
+    "abdModelFolder": "ABDRS760",
+    "scopeModels": [
+      "abdrs760"
+    ],
+    "graduatesFromBaseRompler": true
+  },
+  "fxRack": [],
+  "tools": {
+    "arpeggiator": true,
+    "chordModal": false,
+    "mpcPads": true,
+    "pianoRoll": true,
+    "controlSequencer": false,
+    "midiLearn": true,
+    "performanceDeck": false,
+    "liveSysExInspector": false
+  },
+  "custom": {
+    "cppHooks": null,
+    "webEntry": null
+  }
+}

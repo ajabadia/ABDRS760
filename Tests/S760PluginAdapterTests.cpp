@@ -56,11 +56,11 @@ int main()
     check(adapter->deserializeStateJson(savedJson), "deserializeStateJson succeeds");
 
     float regVal = 0.0f;
-    check(adapter->handleCustomBridgeCall("setParamByKey", "{\"key\":\"fx.reverbMix\",\"value\":64}") == "{\"ok\":true}", "RPC setParamByKey succeeds");
-    check(adapter->getParamByKey("fx.reverbMix", regVal), "getParamByKey returns registry units for fx.reverbMix");
+    check(adapter->handleCustomBridgeCall("setParamByKey", "{\"key\":\"reverb.mix\",\"value\":0.64}") == "{\"ok\":true}", "RPC setParamByKey succeeds");
+    check(adapter->getParamByKey("reverb.mix", regVal), "getParamByKey returns registry units for reverb.mix");
 
-    check(adapter->handleCustomBridgeCall("setStateJson", R"({"stateJson":"{\"fx.reverbMix\":55}"})") == "{\"ok\":true}", "RPC setStateJson accepts registry flat state");
-    check(adapter->getParamByKey("fx.reverbMix", regVal) && std::fabs(regVal - 55.0f) < 1.0f, "RPC setStateJson converts fx.reverbMix to registry");
+    check(adapter->handleCustomBridgeCall("setStateJson", R"({"stateJson":"{\"reverb.mix\":0.55}"})") == "{\"ok\":true}", "RPC setStateJson accepts registry flat state");
+    check(adapter->getParamByKey("reverb.mix", regVal) && std::fabs(regVal - 0.55f) < 0.01f, "RPC setStateJson converts reverb.mix to registry");
 
     std::array<float, 128> outL {}, outR {};
     outL.fill(0.5f);
